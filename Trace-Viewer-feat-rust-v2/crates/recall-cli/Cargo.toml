@@ -1,0 +1,17 @@
+[package]
+name = "recall-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "recall-cli"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+core-ingest = { path = "../core-ingest" }
+core-miner = { path = "../core-miner" }
+core-model = { path = "../core-model" }
+core-store = { path = "../core-store" }
+serde_json.workspace = true
+tokio.workspace = true

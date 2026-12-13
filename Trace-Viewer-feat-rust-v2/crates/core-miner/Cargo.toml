@@ -1,0 +1,13 @@
+[package]
+name = "core-miner"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+core-model = { path = "../core-model" }
+core-store = { path = "../core-store" }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true

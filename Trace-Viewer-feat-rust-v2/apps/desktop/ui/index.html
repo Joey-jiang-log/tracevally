@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="trace-valley">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trace Valley | 本地 AI 复盘与记忆</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFFBF0'/%3E%3Cstop offset='0.55' stop-color='%23FCE3AE'/%3E%3Cstop offset='1' stop-color='%23EEB969'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFF2A8'/%3E%3Cstop offset='0.55' stop-color='%23F2B643'/%3E%3Cstop offset='1' stop-color='%23C67F1A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='9' fill='url(%23s)'/%3E%3Cpath d='M0 24 Q10 17 20 21 T36 19 L36 36 L0 36 Z' fill='%234E9650'/%3E%3Cpath d='M0 28 Q13 22 25 26 T36 24 L36 36 L0 36 Z' fill='%23285D30'/%3E%3Cpath d='M4 25 Q14 19 21 22 T32 17' fill='none' stroke='%23FFEBAD' stroke-width='1.5' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M18 25 V15.5' stroke='%23FFF2B5' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18 17 C14.5 16.8 11 14 11.4 10.2 C15.2 9.8 18 12.6 18 17 Z' fill='url(%23g)'/%3E%3Cpath d='M18 16 C21 15.6 24.4 13 24 9.5 C20.4 9.4 18 12 18 16 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/logic.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- Launch cover until the first load lands (boot() fades it, then removes it). The native splash in
+       apps/desktop/macos/TraceValleyApp.swift draws this same picture in the same place: keep the two in step. -->
+  <div class="boot-splash" id="boot-splash" data-window-drag="1" role="status" aria-live="polite">
+    <div class="boot-mark">
+      <img class="boot-emblem" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFFBF0'/%3E%3Cstop offset='0.55' stop-color='%23FCE3AE'/%3E%3Cstop offset='1' stop-color='%23EEB969'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFF2A8'/%3E%3Cstop offset='0.55' stop-color='%23F2B643'/%3E%3Cstop offset='1' stop-color='%23C67F1A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='9' fill='url(%23s)'/%3E%3Cpath d='M0 24 Q10 17 20 21 T36 19 L36 36 L0 36 Z' fill='%234E9650'/%3E%3Cpath d='M0 28 Q13 22 25 26 T36 24 L36 36 L0 36 Z' fill='%23285D30'/%3E%3Cpath d='M4 25 Q14 19 21 22 T32 17' fill='none' stroke='%23FFEBAD' stroke-width='1.5' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M18 25 V15.5' stroke='%23FFF2B5' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M18 17 C14.5 16.8 11 14 11.4 10.2 C15.2 9.8 18 12.6 18 17 Z' fill='url(%23g)'/%3E%3Cpath d='M18 16 C21 15.6 24.4 13 24 9.5 C20.4 9.4 18 12 18 16 Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+      <div class="boot-title">Trace Valley</div>
+      <div class="boot-sub">正在打开农场…</div>
+      <div class="boot-bar" aria-hidden="true"><i></i></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Left Navigation Rail (Native macOS Vibrancy Sidebar) -->
+    <aside class="rail" id="rail" aria-label="主导航">
+      <div class="mac-window-chrome" data-window-drag="1">
+        <div class="mac-traffic-lights" role="group" aria-label="窗口控制">
+          <button type="button" class="mac-dot mac-dot-close" id="btn-win-close" title="收起为桌宠 (⌘W)" aria-label="收起为桌宠">
+            <svg viewBox="0 0 8 8" width="7" height="7" aria-hidden="true"><path d="M1.8 1.8l4.4 4.4M6.2 1.8L1.8 6.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mac-dot mac-dot-min" id="btn-win-min" title="最小化 (⌘M)" aria-label="最小化">
+            <svg viewBox="0 0 8 8" width="7" height="7" aria-hidden="true"><path d="M1.5 4h5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="mac-dot mac-dot-zoom" id="btn-win-zoom" title="缩放窗口" aria-label="缩放窗口">
+            <svg viewBox="0 0 8 8" width="7" height="7" aria-hidden="true"><path d="M2.2 5.8V2.8h3M5.8 2.2v3h-3" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="rail-brand" data-window-drag="1">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="30" height="30">
+            <defs>
+              <linearGradient id="tv-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFFDF5"/>
+                <stop offset="52%" stop-color="#FCE4B2"/>
+                <stop offset="100%" stop-color="#EFA958"/>
+              </linearGradient>
+              <radialGradient id="tv-sun" cx="50%" cy="28%" r="48%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+                <stop offset="65%" stop-color="#FFF3C8" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#FFF3C8" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="tv-hill-back" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#61AA5A"/>
+                <stop offset="100%" stop-color="#3C7D40"/>
+              </linearGradient>
+              <linearGradient id="tv-hill-front" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#35753C"/>
+                <stop offset="100%" stop-color="#1E4B26"/>
+              </linearGradient>
+              <linearGradient id="tv-leaf-l" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFF4B8"/>
+                <stop offset="52%" stop-color="#F2B844"/>
+                <stop offset="100%" stop-color="#C9811B"/>
+              </linearGradient>
+              <linearGradient id="tv-leaf-r" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFF7C8"/>
+                <stop offset="58%" stop-color="#EFA934"/>
+                <stop offset="100%" stop-color="#B97316"/>
+              </linearGradient>
+            </defs>
+            <rect width="36" height="36" fill="url(#tv-sky)"/>
+            <circle cx="18" cy="10" r="14" fill="url(#tv-sun)"/>
+            <path d="M-2 24.5 Q9.5 17.5 20.5 21.5 T38 19 L38 38 L-2 38 Z" fill="url(#tv-hill-back)"/>
+            <path d="M-2 29 Q12.5 22 24.5 26.5 T38 24.5 L38 38 L-2 38 Z" fill="url(#tv-hill-front)"/>
+            <path d="M2.5 26 Q13 19.2 21 22.4 T33 17.2" fill="none" stroke="#FFEAA6" stroke-width="1.25" stroke-linecap="round" opacity="0.88"/>
+            <circle cx="32.8" cy="17.2" r="1.2" fill="#FFF9DE"/>
+            <g transform="translate(0, 1.2)" opacity="0.24">
+              <path d="M18 25 V15.8" stroke="#18381E" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M18 17.2 C13.8 17 10.2 14.1 10.6 9.8 C15 9.4 18 12.6 18 17.2 Z" fill="#18381E"/>
+              <path d="M18 16.2 C21.4 15.8 25.1 12.9 24.7 9.1 C20.7 9 18 11.8 18 16.2 Z" fill="#18381E"/>
+            </g>
+            <path d="M18 25.2 V15.6" stroke="#FCE59A" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M18 17.2 C13.8 17 10.2 14.1 10.6 9.8 C15 9.4 18 12.6 18 17.2 Z" fill="url(#tv-leaf-l)"/>
+            <path d="M18 16.2 C21.4 15.8 25.1 12.9 24.7 9.1 C20.7 9 18 11.8 18 16.2 Z" fill="url(#tv-leaf-r)"/>
+            <path d="M12.2 11.1 Q14.8 12.6 17 15.8" fill="none" stroke="#FFFCE3" stroke-width="0.85" stroke-linecap="round" opacity="0.85"/>
+            <path d="M23.2 10.4 Q20.9 12 18.8 15" fill="none" stroke="#FFFCE3" stroke-width="0.85" stroke-linecap="round" opacity="0.82"/>
+            <rect x="0.5" y="0.5" width="35" height="35" rx="8.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="brand-title">Trace Valley</div>
+      </div>
+
+      <!-- Who you are on the farm, in one line: mascot, rank, level, how far to the next (app.js renderFarmerCard) -->
+      <div class="farmer-card" id="farmer-card"></div>
+
+      <!-- The rail is the journal's index: 查记忆 sits on top like a search field, and the page you are on is a tab
+           that runs into the page (style.css .rail). Icons are 10×10 pixel art drawn at 2× so every pixel stays square. -->
+      <nav class="rail-nav" aria-label="主目录">
+        <button type="button" class="rail-search" id="btn-open-recall">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 10 10" width="20" height="20" shape-rendering="crispEdges"><path fill="#5A3A1E" d="M2 0h4v1h-4zM2 6h4v1h-4zM1 1h1v1h-1zM1 5h1v1h-1zM6 1h1v1h-1zM6 5h1v1h-1zM0 2h1v3h-1zM7 2h1v3h-1z"/><path fill="#CFEAF4" d="M2 1h4v1h-4zM2 5h4v1h-4zM1 2h1v2h-1zM3 2h4v2h-4zM1 4h6v1h-6z"/><path fill="#FFFFFF" d="M2 2h1v2h-1z"/><path fill="#A8682E" d="M6 6h2v1h-2zM6 7h3v1h-3zM7 8h3v1h-3zM8 9h1v1h-1z"/></svg></span>
+          <span class="nav-label">开工前查记忆</span>
+          <span class="nav-keycap mono">⌘K</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="today" aria-current="page">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 10 10" width="20" height="20" shape-rendering="crispEdges"><path fill="#F4C02E" d="M3 0h4v1h-4zM2 1h1v1h-1zM2 5h1v1h-1zM7 1h1v1h-1zM7 5h1v1h-1zM1 2h1v3h-1zM8 2h1v3h-1zM4 5h2v1h-2zM3 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#DC8F22" d="M3 1h1v1h-1zM3 5h1v1h-1zM6 1h1v1h-1zM6 5h1v1h-1zM2 2h1v1h-1zM2 4h1v1h-1zM7 2h1v1h-1zM7 4h1v1h-1z"/><path fill="#6B3E1A" d="M4 1h2v1h-2zM3 2h1v1h-1zM6 2h1v1h-1zM2 3h2v1h-2zM5 3h3v1h-3zM3 4h4v1h-4z"/><path fill="#A0612A" d="M4 2h2v1h-2zM4 3h1v1h-1z"/><path fill="#2F7D38" d="M4 6h2v3h-2z"/><path fill="#5FB348" d="M1 7h2v1h-2zM7 7h2v1h-2zM2 8h2v1h-2zM6 8h2v1h-2z"/><path fill="#8B5A2B" d="M1 9h8v1h-8z"/></svg></span>
+          <span class="nav-label">农场</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="tasks">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 10 10" width="20" height="20" shape-rendering="crispEdges"><path fill="#875525" d="M0 1h1v1h-1zM0 6h1v1h-1zM9 1h1v1h-1zM9 6h1v1h-1zM2 7h1v3h-1zM7 7h1v3h-1z"/><path fill="#C98B47" d="M1 1h8v1h-8zM1 6h8v1h-8zM0 2h1v4h-1zM9 2h1v4h-1z"/><path fill="#FFF6DE" d="M1 2h8v1h-8zM1 4h8v1h-8zM1 3h1v1h-1zM1 5h1v1h-1zM7 3h2v1h-2zM5 5h4v1h-4z"/><path fill="#9C7E5E" d="M2 3h5v1h-5zM2 5h3v1h-3z"/><path fill="#5FB348" d="M1 9h1v1h-1zM3 9h1v1h-1zM6 9h1v1h-1zM8 9h1v1h-1z"/></svg></span>
+          <span class="nav-label">任务</span>
+          <span class="nav-badge" id="nav-task-count"></span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="memory">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 10 10" width="20" height="20" shape-rendering="crispEdges"><path fill="#875525" d="M1 0h8v1h-8zM1 8h8v1h-8zM1 1h1v7h-1zM8 1h1v7h-1z"/><path fill="#D2652B" d="M2 1h6v1h-6z"/><path fill="#F2DDAE" d="M2 2h6v1h-6zM2 7h6v1h-6zM2 3h2v1h-2zM2 5h2v1h-2zM6 3h2v1h-2zM6 5h2v1h-2zM2 4h1v1h-1zM2 6h1v1h-1zM7 4h1v1h-1zM7 6h1v1h-1z"/><path fill="#5FB348" d="M4 3h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1z"/><path fill="#2F7D38" d="M5 3h1v1h-1zM4 4h2v2h-2z"/><path fill="#8B5A2B" d="M3 6h4v1h-4z"/></svg></span>
+          <span class="nav-label">记忆</span>
+          <span class="nav-badge is-ask" id="nav-queue-count" hidden></span>
+        </button>
+
+        <button type="button" class="nav-item nav-later" data-view="community">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 10 10" width="20" height="20" shape-rendering="crispEdges"><path fill="#E9B84A" d="M3 1h4v1h-4zM3 8h4v1h-4zM2 2h1v1h-1zM4 2h4v1h-4zM2 3h7v1h-7zM3 4h6v1h-6zM1 5h2v1h-2zM7 5h2v1h-2zM1 6h6v1h-6zM2 7h6v1h-6z"/><path fill="#C98A20" d="M3 2h1v1h-1z"/><path fill="#9C6B3A" d="M0 3h1v1h-1zM1 4h2v1h-2zM3 5h4v1h-4zM7 6h2v1h-2zM9 7h1v1h-1z"/></svg></span>
+          <span class="nav-label">社区</span>
+          <span class="nav-pill-soon">以后</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <div class="rail-foot-meta">
+          <span class="rail-local"><svg viewBox="0 0 10 10" width="10" height="10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#5A3A1E" d="M3 0h4v1h-4zM2 1h1v2h-1zM7 1h1v2h-1z"/><path fill="#C98B47" d="M1 3h8v1h-8zM1 8h8v1h-8zM1 4h1v4h-1zM8 4h1v4h-1z"/><path fill="#875525" d="M2 4h6v1h-6zM2 7h6v1h-6zM2 5h2v2h-2zM6 5h2v2h-2z"/><path fill="#FFF6DE" d="M4 5h2v2h-2z"/></svg>纯本地 · <strong id="rail-db-size">--</strong></span>
+          <button type="button" class="rail-link-btn" id="btn-open-settings" data-tip="设置（⌘,）">设置</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-secondary btn-sm mobile-only" id="btn-mobile-menu" aria-expanded="false">目录</button>
+          <nav class="breadcrumb" id="topbar-breadcrumb" aria-label="当前路径">
+            <span class="crumb-current">农场</span>
+          </nav>
+        </div>
+
+        <!-- The one action up here: it opens the AI 整理 window (app.js renderOrganizeModal). Scanning runs by itself
+             (and on ⌘R), 置顶 is in the 窗口 menu, the red dot folds the window into the mascot, and which AI does
+             the work is set once in 设置 › AI 订阅. -->
+        <div class="topbar-actions">
+          <button type="button" class="topbar-btn tb-ai" id="btn-ai-organize" aria-haspopup="dialog" data-tip="让 AI 读近 30 天的会话，归进各件事">
+            <svg class="tb-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+              <path d="M2.5 4h7M2.5 8h5M2.5 12h7M11.5 6.5l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="tb-btn-lbl">AI 整理</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Streaming Activity Bar (real stages & real elapsed time only) -->
+      <div id="live-stream-bar" class="live-stream-bar" hidden role="status" aria-live="polite">
+        <span class="stream-spinner" aria-hidden="true"></span>
+        <strong id="live-stream-stage">扫描中…</strong>
+        <span class="muted" id="live-stream-hint"></span>
+        <span class="mono live-stream-clock" id="live-stream-clock">0.0s</span>
+      </div>
+
+      <main class="stage" id="stage">
+        <!-- View 1: 农场 (the home: fields, harvest, the contrast review) -->
+        <section id="view-today" class="view-pane"></section>
+
+        <!-- View 2: Tasks (Single-Truth Report Card + Evidence Review -> Card -> Skill) -->
+        <section id="view-tasks" class="view-pane" hidden></section>
+
+        <!-- View 3: Memory (5-Stage Funnel + Portrait Diff + Shadow Hook + Y/P/N Queue) -->
+        <section id="view-memory" class="view-pane" hidden></section>
+
+        <!-- View 4: Community (Coming Soon — Local Work-Matched Trace Planets) -->
+        <section id="view-community" class="view-pane" hidden></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 4-Step Cinematic First-Run Onboarding Overlay (Trace Valley Pixel Sunrise) -->
+  <div id="onboarding-modal" class="modal-backdrop ob-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ob-title">
+    <div class="modal-card ob-card">
+      <div class="ob-stage-hero" id="ob-hero"></div>
+      <div class="ob-steps ob-steps-4" id="ob-steps-bar" role="tablist" aria-label="引导步骤"></div>
+      <div class="modal-body ob-stage-body" id="ob-body"></div>
+      <div class="modal-foot ob-stage-foot" id="ob-foot"></div>
+    </div>
+  </div>
+
+  <!-- ⌘K / / Quick Recall Overlay Modal -->
+  <div id="recall-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="recall-modal-title">
+    <div class="modal-card recall-modal-card">
+      <div class="modal-head recall-modal-head">
+        <div class="recall-modal-title-row">
+          <h2 id="recall-modal-title">开工前查记忆</h2>
+          <span class="muted mono" style="font-size:11px;">本机毫秒检索 · 自动过滤不适用场景</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" id="recall-close">Esc 关闭</button>
+      </div>
+      <div class="recall-modal-body" id="recall-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Deploy Managed Block & Shadow Hook Diff Preview Modal -->
+  <div id="deploy-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="deploy-title">
+    <div class="modal-card deploy-modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="deploy-title">写入项目配置预览</h2>
+          <p class="muted" id="deploy-sub">只写入托管块或开启影子模式，绝不覆盖手写配置，随时可一键撤销</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" id="deploy-close">关闭</button>
+      </div>
+      <div class="modal-body" id="deploy-body"></div>
+      <div class="modal-foot" id="deploy-foot"></div>
+    </div>
+  </div>
+
+  <!-- 设置: a list of panes on the left, the pane on the right (app.js renderSettings). AI 订阅 sets the one AI that
+       every analysis uses. -->
+  <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card set-card">
+      <nav class="set-nav" aria-label="设置">
+        <h2 id="settings-title">设置</h2>
+        <button type="button" data-set-pane="ai">AI 订阅</button>
+        <button type="button" data-set-pane="mascot">桌宠</button>
+        <button type="button" data-set-pane="agents">本机 Agent</button>
+        <button type="button" data-set-pane="about">关于</button>
+      </nav>
+      <section class="set-pane" id="set-pane" aria-live="polite"></section>
+      <button type="button" class="set-close" id="settings-close" aria-label="关闭设置">
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- AI 整理: what it will do and with which AI, then its progress and result in the same window (app.js
+       renderOrganizeModal). Closing it while it runs leaves the run going; the bar under the top bar shows it. -->
+  <div id="organize-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="org-title">
+    <div class="modal-card org-card" id="org-card"></div>
+  </div>
+
+  <!-- Slide-over Trajectory & Zero-Copy Raw Payload Inspector Sheet (1:1 Drag & Spring Dismiss) -->
+  <div id="drawer" class="drawer-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-scrim" id="drawer-scrim"></div>
+    <div class="drawer-panel" id="drawer-panel">
+      <div class="drawer-grab-edge" id="drawer-grab-edge" title="向右拖动关闭" aria-hidden="true">
+        <span class="drawer-grab-pill"></span>
+      </div>
+      <div class="drawer-head" id="drawer-drag-head">
+        <!-- A conversation's drawer: the logo of the Agent that ran it (app.js setDrawerLogo) -->
+        <span class="drawer-logo" id="drawer-logo" hidden></span>
+        <div class="drawer-head-text">
+          <h2 id="drawer-title">轨迹详情</h2>
+          <p class="muted mono" id="drawer-sub"></p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" id="drawer-close">Esc 关闭</button>
+      </div>
+      <!-- Opened from a farm plant: the plant's call, your three buttons and the AI's reasons (app.js renderDrawerPlant) -->
+      <div class="drawer-plant" id="drawer-plant" hidden></div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Redaction Diff Modal (Local Privacy Gate) -->
+  <div id="redact-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="redact-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="redact-title">本地隐私脱敏对照预览</h2>
+          <p class="muted">本机路径、密钥、邮箱和会话 ID 已在本地剔除；原始对话永远只留在硬盘上</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" id="redact-close">关闭</button>
+      </div>
+      <div class="modal-body" id="redact-body"></div>
+      <div class="modal-foot">
+        <span class="muted">确认干净后可直接复制给 AI</span>
+        <button type="button" class="btn btn-primary btn-sm" id="redact-copy">复制脱敏后的短提示</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Chart / Strip Tooltip -->
+  <div id="ov-tip" class="ov-tip" role="tooltip"></div>
+
+  <!-- Toast (Top-Right, never blocks bottom action bars) -->
+  <div id="toast" class="toast" hidden role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" class="toast-close" id="toast-close">关闭</button>
+  </div>
+
+  <!-- Browser Fallback Floating Mascot (calm & still unless badged) -->
+  <button type="button" id="web-mascot-dock" class="web-mascot-dock" hidden title="点击展开 Trace Valley 工作台">
+    <span id="web-mascot-sprite"></span>
+    <span class="web-mascot-label">Trace Valley</span>
+  </button>
+</body>
+</html>
